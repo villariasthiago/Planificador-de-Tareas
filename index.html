@@ -1089,8 +1089,9 @@ function usePresence(me,onEvent){
 const GAMES={
   carrera:{name:'La Carrera de la Vida',url:'https://villariasthiago.github.io/carrera-de-la-vida/',len:5,icon:'Gamepad'},
   tateti:{name:'Ta-Te-Ti 3D',url:'https://villariasthiago.github.io/tateti-online/',len:4,icon:'Hash'},
+  truco:{name:'Truco',url:'https://villariasthiago.github.io/truco/',len:5,icon:'Gamepad'},
 };
-const GAME_KEYS=['carrera','tateti'];
+const GAME_KEYS=['carrera','tateti','truco'];
 const ALFA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const randCode=n=>Array.from({length:n},()=>ALFA[Math.floor(Math.random()*ALFA.length)]).join('');
 // Colores de flores y mariposas del Ta-Te-Ti: se guardan por persona (Thiago / Valentina) en este navegador.
@@ -1243,7 +1244,7 @@ function App(){
   useEffect(()=>{if(!burst)return;const id=setTimeout(()=>setBurst(0),5000);return()=>clearTimeout(id);},[burst]);
   const go=v=>{
     setView(v);
-    if(v.startsWith('game-')){const k=v.slice(5);setFrames(f=>f[k]?f:{...f,[k]:{src:GAMES[k].url+(coloresQS(k,me)?'?'+coloresQS(k,me).slice(1):''),key:0}});}
+    if(v.startsWith('game-')){const k=v.slice(5);setFrames(f=>f[k]?f:{...f,[k]:{src:k==='truco'&&me?GAMES[k].url+'?nombre='+encodeURIComponent(WHO[me].name):GAMES[k].url+(coloresQS(k,me)?'?'+coloresQS(k,me).slice(1):''),key:0}});}
   };
   const invite=k=>{
     // (closeToast viene de usePresence, que se declara antes)
@@ -1330,6 +1331,7 @@ function App(){
           <p className="nav-g">Juegos</p>
           <Nav k="game-carrera" cls="who-ambos" icon={<I.Gamepad size={18}/>} label="Carrera de la Vida"/>
           <Nav k="game-tateti" cls="who-ambos" icon={<I.Hash size={18}/>} label="Ta-Te-Ti 3D"/>
+          <Nav k="game-truco" cls="who-ambos" icon={<I.Gamepad size={18}/>} label="Truco"/>
         </nav>
         {me&&(
           <div className={`me who-${them}`}>
@@ -1340,6 +1342,7 @@ function App(){
                 <div>
                   <button className="btn sm who-ambos" disabled={!!pending} onClick={()=>invite('carrera')}><I.Gamepad size={14}/>Carrera</button>
                   <button className="btn sm who-ambos" disabled={!!pending} onClick={()=>invite('tateti')}><I.Hash size={14}/>Ta-Te-Ti</button>
+                  <button className="btn sm who-ambos" disabled={!!pending} onClick={()=>invite('truco')}><I.Gamepad size={14}/>Truco</button>
                 </div>
               </div>
             )}
@@ -1409,7 +1412,7 @@ function App(){
         <div className="toast" role="status">
           <span className="hrt"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
           <div><b>{WHO[them].name} te ama mucho</b><span className="s">{them==='valentina'?'Está conectada ahora':'Está conectado ahora'}</span>
-            <div className="tq"><button disabled={!!pending} onClick={()=>invite('carrera')}>🎮 Carrera de la Vida</button><button disabled={!!pending} onClick={()=>invite('tateti')}>🎮 Ta-Te-Ti</button></div></div>
+            <div className="tq"><button disabled={!!pending} onClick={()=>invite('carrera')}>🎮 Carrera de la Vida</button><button disabled={!!pending} onClick={()=>invite('tateti')}>🎮 Ta-Te-Ti</button><button disabled={!!pending} onClick={()=>invite('truco')}>🃏 Truco</button></div></div>
           <button className="icon-btn" aria-label="Cerrar aviso" onClick={closeToast}><I.X size={16}/></button>
         </div>
       )}
