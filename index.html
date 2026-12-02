@@ -1118,7 +1118,8 @@ const randCode=n=>Array.from({length:n},()=>ALFA[Math.floor(Math.random()*ALFA.l
 const colKey=me=>'planner.tateti.colores.'+me;
 const getColores=me=>{try{return JSON.parse(localStorage.getItem(colKey(me))||'null');}catch(e){return null;}};
 const coloresQS=(k,me)=>{const c=k==='tateti'&&getColores(me);return c&&c.flor&&c.mariposa?`&flor=${encodeURIComponent(c.flor)}&mariposa=${encodeURIComponent(c.mariposa)}`:'';};
-const gameUrl=(k,modo,code,nombre,me)=>`${GAMES[k].url}?auto=${modo}&sala=${code}&nombre=${encodeURIComponent(nombre)}${coloresQS(k,me)}`;
+const TRUCO_V='20261202'; // subir este número cuando se actualiza el truco, para que el planificador cargue la versión nueva
+const gameUrl=(k,modo,code,nombre,me)=>`${GAMES[k].url}?auto=${modo}&sala=${code}&nombre=${encodeURIComponent(nombre)}${coloresQS(k,me)}${k==='truco'?'&v='+TRUCO_V:''}`;
 
 /* ---------- Historial del Truco (lo guarda el truco en la tabla "partidas"; acá solo se lee) ---------- */
 function usePartidas(){
@@ -1327,7 +1328,7 @@ function App(){
   useEffect(()=>{if(!burst)return;const id=setTimeout(()=>setBurst(0),5000);return()=>clearTimeout(id);},[burst]);
   const go=v=>{
     setView(v);
-    if(v.startsWith('game-')){const k=v.slice(5);setFrames(f=>f[k]?f:{...f,[k]:{src:k==='truco'&&me?GAMES[k].url+'?nombre='+encodeURIComponent(WHO[me].name):GAMES[k].url+(coloresQS(k,me)?'?'+coloresQS(k,me).slice(1):''),key:0}});}
+    if(v.startsWith('game-')){const k=v.slice(5);setFrames(f=>f[k]?f:{...f,[k]:{src:k==='truco'&&me?GAMES[k].url+'?nombre='+encodeURIComponent(WHO[me].name)+'&v='+TRUCO_V:GAMES[k].url+(coloresQS(k,me)?'?'+coloresQS(k,me).slice(1):''),key:0}});}
   };
   const invite=k=>{
     // (closeToast viene de usePresence, que se declara antes)
