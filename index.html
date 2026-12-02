@@ -239,6 +239,16 @@ a.btn{text-decoration:none}
 @media(max-width:820px){.chat{right:8px;left:8px;bottom:8px;width:auto}.chat-fab{right:14px;bottom:14px}}
 @media(prefers-reduced-motion:reduce){.hearts span,.chat{animation:none}}
 
+
+.inv-quick{display:flex;flex-direction:column;gap:5px;margin:4px 0 6px;padding:8px;border-radius:12px;background:var(--jn-soft)}
+.inv-quick .lbl{color:var(--jn-ink)}
+.inv-quick div{display:flex;gap:6px;flex-wrap:wrap}
+.inv-quick .btn{height:28px;padding:0 9px;font-size:12px}
+.toast .tq{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.toast .tq button{height:28px;padding:0 11px;border-radius:999px;background:#fff;color:var(--th-ink);font-weight:700;font-size:12.5px}
+.toast .tq button:hover:not(:disabled){background:#EEF0FF}
+.toast .tq button:disabled{opacity:.5}
+
 /* ---- Pantallas chicas / compu angosta ---- */
 @media(max-width:1180px){.layout{grid-template-columns:1fr}}
 @media(max-width:900px){.cal{grid-template-columns:1fr}.day{min-height:0}}
@@ -1175,10 +1185,13 @@ function App(){
     if(v.startsWith('game-')){const k=v.slice(5);setFrames(f=>f[k]?f:{...f,[k]:{src:GAMES[k].url,key:0}});}
   };
   const invite=k=>{
+    // (closeToast viene de usePresence, que se declara antes)
     if(!me||!other||pending)return;
     const code=randCode(GAMES[k].len);
     setFrames(f=>({...f,[k]:{src:gameUrl(k,'host',code,WHO[me].name),key:Date.now()}}));
     setPending({game:k,code,stage:'creando'});
+    setView('game-'+k);
+    closeToast();
   };
   const accept=()=>{
     const p=incoming;if(!p)return;
@@ -1255,6 +1268,15 @@ function App(){
         {me&&(
           <div className={`me who-${them}`}>
             <span className={`pres ${other?'on':''}`} role="status"><i/>{WHO[them].name} {other?(them==='valentina'?'conectada':'conectado'):(them==='valentina'?'desconectada':'desconectado')}</span>
+            {other&&(
+              <div className="inv-quick" role="group" aria-label="Invitar a jugar ya">
+                <span className="lbl">Jugar ya</span>
+                <div>
+                  <button className="btn sm who-ambos" disabled={!!pending} onClick={()=>invite('carrera')}><I.Gamepad size={14}/>Carrera</button>
+                  <button className="btn sm who-ambos" disabled={!!pending} onClick={()=>invite('tateti')}><I.Hash size={14}/>Ta-Te-Ti</button>
+                </div>
+              </div>
+            )}
             <button className="link" onClick={()=>setMe(null)}>Soy {WHO[me].name} · cambiar</button>
           </div>
         )}
@@ -1274,7 +1296,8 @@ function App(){
       {toast&&me&&(
         <div className="toast" role="status">
           <span className="hrt"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
-          <div><b>{WHO[them].name} te ama mucho</b><span className="s">{them==='valentina'?'Está conectada ahora':'Está conectado ahora'}</span></div>
+          <div><b>{WHO[them].name} te ama mucho</b><span className="s">{them==='valentina'?'Está conectada ahora':'Está conectado ahora'}</span>
+            <div className="tq"><button disabled={!!pending} onClick={()=>invite('carrera')}>🎮 Carrera de la Vida</button><button disabled={!!pending} onClick={()=>invite('tateti')}>🎮 Ta-Te-Ti</button></div></div>
           <button className="icon-btn" aria-label="Cerrar aviso" onClick={closeToast}><I.X size={16}/></button>
         </div>
       )}
