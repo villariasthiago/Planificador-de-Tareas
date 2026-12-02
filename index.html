@@ -308,7 +308,7 @@ a.btn{text-decoration:none}
   .tasks{padding:6px}
   .game-frame{height:calc(100dvh - 160px);min-height:420px}
   /* Solo el truco en el celu: ocupa todo el alto, desde debajo de los botones hasta la barra de abajo */
-  .game-frame.truco-frame{position:fixed;left:12px;right:12px;top:134px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:auto;height:auto;min-height:0;z-index:5}
+  .game-frame.truco-frame{position:fixed;left:12px;top:134px;width:calc(100vw - 24px);height:calc(100vh - 206px - env(safe-area-inset-bottom,0px));height:calc(100dvh - 206px - env(safe-area-inset-bottom,0px));min-height:0;z-index:5}
   .chat{left:8px;right:8px;width:auto;bottom:calc(70px + env(safe-area-inset-bottom,0px));height:min(72vh,calc(100dvh - 150px))}
   .toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
   .note{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
@@ -1120,7 +1120,7 @@ const randCode=n=>Array.from({length:n},()=>ALFA[Math.floor(Math.random()*ALFA.l
 const colKey=me=>'planner.tateti.colores.'+me;
 const getColores=me=>{try{return JSON.parse(localStorage.getItem(colKey(me))||'null');}catch(e){return null;}};
 const coloresQS=(k,me)=>{const c=k==='tateti'&&getColores(me);return c&&c.flor&&c.mariposa?`&flor=${encodeURIComponent(c.flor)}&mariposa=${encodeURIComponent(c.mariposa)}`:'';};
-const TRUCO_V='20261202c'; // subir este número cuando se actualiza el truco, para que el planificador cargue la versión nueva
+const TRUCO_V='20261202d'; // subir este número cuando se actualiza el truco, para que el planificador cargue la versión nueva
 const gameUrl=(k,modo,code,nombre,me)=>`${GAMES[k].url}?auto=${modo}&sala=${code}&nombre=${encodeURIComponent(nombre)}${coloresQS(k,me)}${k==='truco'?'&v='+TRUCO_V:''}`;
 
 /* ---------- Historial del Truco (lo guarda el truco en la tabla "partidas"; acá solo se lee) ---------- */
