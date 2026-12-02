@@ -43,6 +43,24 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .nav-i .ico{color:var(--c);display:grid}
 .nav-i:hover{background:var(--bg);color:var(--ink)}
 .nav-i[aria-current="page"]{background:var(--c-soft);color:var(--c-ink)}
+.side{overflow-y:auto}
+.th{margin:10px 4px 0;padding:10px 10px 8px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.th-h{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px}
+.th-h button{width:26px;height:26px;border-radius:8px;font-size:15px;color:var(--muted)}
+.th-leg{display:flex;justify-content:flex-end;gap:14px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:6px 4px 2px}
+.th-row{display:flex;align-items:center;gap:8px;padding:4px;font-size:13px;color:var(--muted)}
+.th-row span{flex:1}
+.th-row b{min-width:26px;text-align:center;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.th-row b.lid{color:var(--jn-ink)}
+.th-row i{font-style:normal;color:var(--faint)}
+.th-row.tot{border-top:1px solid var(--line);margin-top:2px;padding-top:6px;font-weight:700;color:var(--ink)}
+.th-msg{font-size:12.5px;color:var(--muted);padding:6px 4px}
+.th-more{width:100%;margin-top:4px;padding:6px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--jn-ink);background:var(--jn-soft)}
+.th-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:220px;overflow:auto}
+.th-p{padding:7px 8px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:12.5px}
+.th-p .d{display:block;font-size:11px;color:var(--faint)}
+.th-p .r{display:flex;flex-direction:column;gap:1px;font-weight:600;color:var(--ink)}
+.th-p .r em{font-style:normal;color:var(--jn-ink);font-size:12px}
 .sync{margin-top:auto;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);padding:0 10px}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
 .sync.online i{background:var(--jn)}
@@ -1100,6 +1118,69 @@ const getColores=me=>{try{return JSON.parse(localStorage.getItem(colKey(me))||'n
 const coloresQS=(k,me)=>{const c=k==='tateti'&&getColores(me);return c&&c.flor&&c.mariposa?`&flor=${encodeURIComponent(c.flor)}&mariposa=${encodeURIComponent(c.mariposa)}`:'';};
 const gameUrl=(k,modo,code,nombre,me)=>`${GAMES[k].url}?auto=${modo}&sala=${code}&nombre=${encodeURIComponent(nombre)}${coloresQS(k,me)}`;
 
+/* ---------- Historial del Truco (lo guarda el truco en la tabla "partidas"; acá solo se lee) ---------- */
+function usePartidas(){
+  const [rows,setRows]=useState(null);
+  const sbRef=useRef(null);
+  const load=useCallback(async()=>{
+    try{
+      if(!sbRef.current)sbRef.current=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+      const {data,error}=await sbRef.current.from('partidas').select('*').order('creado',{ascending:false}).limit(500);
+      if(error)throw error;
+      setRows(data);
+    }catch(e){setRows('err');}
+  },[]);
+  useEffect(()=>{
+    load();
+    const id=setInterval(load,60000);
+    const vis=()=>{if(document.visibilityState==='visible')load();};
+    document.addEventListener('visibilitychange',vis);
+    return()=>{clearInterval(id);document.removeEventListener('visibilitychange',vis);};
+  },[load]);
+  return [rows,load];
+}
+function TrucoResumen(){
+  const [rows,reload]=usePartidas();
+  const [open,setOpen]=useState(false);
+  const ok=Array.isArray(rows);
+  const vis=ok?rows.filter(r=>!r.oculto):[];
+  const cuenta=f=>{const t={Thiago:0,Valentina:0};vis.filter(r=>r.ganador&&f(r)).forEach(r=>{t[r.ganador]++;});return t;};
+  const fila=(label,t,cls)=>(
+    <div className={`th-row ${cls||''}`}>
+      <span>{label}</span>
+      <b className={t.Thiago>t.Valentina?'lid':''}>{t.Thiago}</b><i>–</i><b className={t.Valentina>t.Thiago?'lid':''}>{t.Valentina}</b>
+    </div>
+  );
+  const fecha=iso=>{try{return new Date(iso).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
+  return (
+    <section className="th" aria-label="Historial del Truco">
+      <div className="th-h"><b>🃏 Historial del Truco</b><button className="icon-btn" onClick={reload} aria-label="Actualizar historial" title="Actualizar">↻</button></div>
+      {rows===null&&<p className="th-msg">Cargando…</p>}
+      {rows==='err'&&<p className="th-msg">No se pudo cargar el historial.</p>}
+      {ok&&vis.length===0&&<p className="th-msg">Todavía no hay partidas. ¡A jugar!</p>}
+      {ok&&vis.length>0&&(
+        <>
+          <div className="th-leg"><span>Thiago</span><span>Valentina</span></div>
+          {fila('🌐 Online',cuenta(r=>r.tipo==='online'))}
+          {fila('📝 Anotador',cuenta(r=>r.tipo==='anotador'))}
+          {fila('🏆 Total',cuenta(()=>true),'tot')}
+          <button className="th-more" onClick={()=>setOpen(o=>!o)}>{open?'Ocultar partidas':`Ver partidas (${vis.length})`}</button>
+          {open&&(
+            <div className="th-list">
+              {vis.slice(0,30).map(r=>(
+                <div className="th-p" key={r.id}>
+                  <span className="d">{r.tipo==='online'?'🌐':'📝'} {fecha(r.creado)}{r.objetivo?` · a ${r.objetivo}`:''}</span>
+                  <div className="r"><span>Thiago {r.thiago} – {r.valentina} Valentina</span><em>{r.ganador?'🏆 '+r.ganador:'sin terminar'}</em></div>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 function GameView({k,active,me,other,pending,onInvite}){
   const g=GAMES[k];
   const G=I[g.icon];
@@ -1333,6 +1414,7 @@ function App(){
           <Nav k="game-tateti" cls="who-ambos" icon={<I.Hash size={18}/>} label="Ta-Te-Ti 3D"/>
           <Nav k="game-truco" cls="who-ambos" icon={<I.Gamepad size={18}/>} label="Truco"/>
         </nav>
+        {me&&<TrucoResumen/>}
         {me&&(
           <div className={`me who-${them}`}>
             <span className={`pres ${other?'on':''}`} role="status"><i/>{WHO[them].name} {other?(them==='valentina'?'conectada':'conectado'):(them==='valentina'?'desconectada':'desconectado')}</span>
@@ -1400,6 +1482,7 @@ function App(){
                 </div>
               );
             })}
+            <TrucoResumen/>
             {!other&&<p className="hint">Para invitar, {WHO[them].name} tiene que estar {them==='valentina'?'conectada':'conectado'}.</p>}
             <div className="sheet-f">
               <span className={`sync ${sync}`} role="status"><i/>{syncText}</span>
