@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Planificador · Thiago &amp; Valentina</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234C57D6'/%3E%3Cstop offset='1' stop-color='%23A63FC6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='12' y='15' width='40' height='38' rx='8' fill='%23fff'/%3E%3Crect x='21' y='9' width='5' height='12' rx='2.5' fill='%23fff'/%3E%3Crect x='38' y='9' width='5' height='12' rx='2.5' fill='%23fff'/%3E%3Cpath transform='translate(18.8 20.8) scale(1.1)' d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z' fill='url(%23g)'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
@@ -252,15 +252,59 @@ a.btn{text-decoration:none}
 /* ---- Pantallas chicas / compu angosta ---- */
 @media(max-width:1180px){.layout{grid-template-columns:1fr}}
 @media(max-width:900px){.cal{grid-template-columns:1fr}.day{min-height:0}}
+.mtop,.mbar,.sheet-bg{display:none}
+.tasks:empty{display:none}
 @media(max-width:820px){
-  .app{grid-template-columns:1fr}
-  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}
-  .brand{padding:0}
-  .nav{flex-direction:row;flex-wrap:wrap;width:100%;gap:6px}
-  .game-frame{height:80vh}
-  .nav-g,.sync{display:none}
-  .nav-i{justify-content:center;padding:8px 6px;font-size:13px}
-  .main{padding:14px 12px 32px}
+  html,body{overflow-x:hidden}
+  .app{grid-template-columns:minmax(0,1fr);grid-auto-rows:min-content}
+  .mtop{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:20;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+  .mtop b{font-family:var(--display);font-weight:800;font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:57;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+  .mbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;font-size:11px;font-weight:600;color:var(--muted)}
+  .mbar button[aria-current="page"]{color:var(--th-ink);background:var(--th-soft)}
+  .mbar .unread{position:absolute;top:1px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#E5484D;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center}
+  .sheet-bg{display:flex;position:fixed;inset:0;z-index:58;background:rgba(25,27,42,.42);align-items:flex-end}
+  .sheet{width:100%;background:var(--surface);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+  .sheet h2{font-family:var(--display);font-weight:800;font-size:20px}
+  .sheet .grow{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--bg);flex-wrap:wrap}
+  .sheet .grow .ic{width:36px;height:36px;border-radius:10px;background:var(--jn-soft);color:var(--jn);display:grid;place-items:center;flex:none}
+  .sheet .grow b{flex:1;min-width:120px}
+  .sheet .grow .acts{display:flex;gap:6px}
+  .sheet .hint{font-size:12.5px;color:var(--muted)}
+  .sheet-f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px}
+  .sheet-f .sync{margin:0;padding:0}
+  .main{padding:10px 12px calc(84px + env(safe-area-inset-bottom,0px));gap:10px}
+  .h1{font-size:19px}
+  .top{gap:8px}
+  .tools{width:100%;gap:6px}
+  .tools .leg,.tools .unit{display:none}
+  .tools>.btn:last-child{margin-left:auto}
+  .rem{padding:6px 8px;gap:6px}
+  .rem-in{min-width:0;flex:1 1 100%;max-width:none}
+  .day{min-height:0;border-radius:12px}
+  .day-h{padding:7px 8px 7px 12px}
+  .day-h>div{display:flex;align-items:baseline;gap:8px}
+  .dn{font-size:16px}
+  .tasks{padding:6px}
+  .game-frame{height:calc(100dvh - 160px);min-height:420px}
+  .chat{left:8px;right:8px;width:auto;bottom:calc(70px + env(safe-area-inset-bottom,0px));height:min(72vh,calc(100dvh - 150px))}
+  .toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+  .note{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+  .invite{top:60px}
+  .overlay{align-items:flex-end;padding:0;z-index:59}
+  .mform{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+  .mleft{display:contents}
+  .mleft>.btn{order:9;height:44px!important}
+  .mright{order:5}
+  .toast{z-index:50;padding:10px 10px 10px 14px;gap:8px;border-radius:16px;max-width:none}
+  .toast .hrt{display:none}
+  .toast b{font-size:15px}
+  .toast .tq{flex-wrap:nowrap}
+  .toast .tq button{font-size:12px;padding:0 10px;white-space:nowrap}
+  .gpill{font-size:12px}
+  .overlay:has(.whoami){align-items:center;padding:16px}
+  .modal{border-radius:20px 20px 0 0;margin:0;max-width:none;max-height:92dvh;overflow:auto;padding:16px}
+  .modal.whoami{border-radius:20px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -860,7 +904,7 @@ function Task({t,onToggle,onDelete}){
 
 function SharedView({data,update,today}){
   const [offset,setOffset]=useState(0);
-  const [count,setCountState]=useState(()=>{try{const n=Number(localStorage.getItem('planner-days'));return [3,5,7].includes(n)?n:5;}catch(e){return 5;}});
+  const [count,setCountState]=useState(()=>{try{const n=Number(localStorage.getItem('planner-days'));return [3,5,7].includes(n)?n:(window.matchMedia('(max-width: 820px)').matches?3:5);}catch(e){return 5;}});
   const [show,setShow]=useState({thiago:true,valentina:true,ambos:true});
   const [modalDate,setModalDate]=useState(null);
   const todayIso=iso(today);
@@ -1119,6 +1163,17 @@ function Hearts({burst}){
   );
 }
 
+function useMedia(q){
+  const [m,setM]=useState(()=>{try{return window.matchMedia(q).matches;}catch(e){return false;}});
+  useEffect(()=>{
+    let mq;try{mq=window.matchMedia(q);}catch(e){return;}
+    const f=()=>setM(mq.matches);
+    mq.addEventListener('change',f);f();
+    return()=>mq.removeEventListener('change',f);
+  },[q]);
+  return m;
+}
+
 /* ---------- App ---------- */
 function App(){
   const {data,update,sync,ready}=usePlannerStore();
@@ -1130,6 +1185,8 @@ function App(){
   const [pending,setPending]=useState(null);
   const [incoming,setIncoming]=useState(null);
   const [note,setNote]=useState(null);
+  const mobile=useMedia('(max-width: 820px)');
+  const [sheet,setSheet]=useState(false);
   const [chatOpen,setChatOpen]=useState(false);
   const chatOpenRef=useRef(false);
   chatOpenRef.current=chatOpen;
@@ -1251,6 +1308,7 @@ function App(){
   );
   return (
     <div className="app">
+      {!mobile&&(
       <aside className="side">
         <div className="brand">
           <Logo/>
@@ -1282,6 +1340,14 @@ function App(){
         )}
         <span className={`sync ${sync}`} role="status" title={syncTitle}><i/>{syncText}</span>
       </aside>
+      )}
+      {mobile&&me&&(
+        <header className="mtop">
+          <Logo size={28}/>
+          <b>Thiago &amp; Valentina</b>
+          <span className={`pres who-${them} ${other?'on':''}`} role="status"><i/>{WHO[them].name}</span>
+        </header>
+      )}
       <main className="main">
         {view==='shared'&&<SharedView data={data} update={update} today={today}/>}
         {view==='thiago'&&<PrivateView who="thiago" data={data} update={update} today={today}/>}
@@ -1293,6 +1359,44 @@ function App(){
           </React.Fragment>
         ))}
       </main>
+      {mobile&&me&&(
+        <nav className="mbar" aria-label="Secciones">
+          <button aria-current={view==='shared'?'page':undefined} onClick={()=>{setSheet(false);setChatOpen(false);go('shared');}}><I.Users size={22}/><span>Juntos</span></button>
+          <button aria-current={view===(me==='valentina'?'valentina':'thiago')?'page':undefined} onClick={()=>{setSheet(false);setChatOpen(false);go(me==='valentina'?'valentina':'thiago');}}>
+            {me==='valentina'?<I.Lock size={22}/>:<I.Dumbbell size={22}/>}<span>Mi espacio</span>
+          </button>
+          <button aria-current={(sheet||view.startsWith('game-'))?'page':undefined} onClick={()=>{setSheet(s=>!s);setChatOpen(false);}}><I.Gamepad size={22}/><span>Juegos</span></button>
+          <button aria-current={chatOpen?'page':undefined} onClick={()=>{setSheet(false);if(chatOpen)setChatOpen(false);else openChat();}}>
+            <I.Chat size={22}/><span>Chat</span>
+            {unread>0&&<span className="unread">{unread>9?'9+':unread}</span>}
+          </button>
+        </nav>
+      )}
+      {mobile&&me&&sheet&&(
+        <div className="sheet-bg" onClick={()=>setSheet(false)}>
+          <div className="sheet" onClick={e=>e.stopPropagation()} role="dialog" aria-label="Juegos">
+            <h2>Juegos</h2>
+            {GAME_KEYS.map(k=>{
+              const G=I[GAMES[k].icon];
+              return (
+                <div className="grow" key={k}>
+                  <span className="ic"><G size={20}/></span>
+                  <b>{GAMES[k].name}</b>
+                  <div className="acts">
+                    <button className="btn ghost" onClick={()=>{setSheet(false);go('game-'+k);}}>Abrir</button>
+                    <button className="btn who-ambos" disabled={!other||!!pending} onClick={()=>{setSheet(false);invite(k);}}>Invitar</button>
+                  </div>
+                </div>
+              );
+            })}
+            {!other&&<p className="hint">Para invitar, {WHO[them].name} tiene que estar {them==='valentina'?'conectada':'conectado'}.</p>}
+            <div className="sheet-f">
+              <span className={`sync ${sync}`} role="status"><i/>{syncText}</span>
+              <button className="link" onClick={()=>{setSheet(false);setMe(null);}}>Soy {WHO[me].name} · cambiar</button>
+            </div>
+          </div>
+        </div>
+      )}
       {toast&&me&&(
         <div className="toast" role="status">
           <span className="hrt"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
@@ -1301,7 +1405,7 @@ function App(){
           <button className="icon-btn" aria-label="Cerrar aviso" onClick={closeToast}><I.X size={16}/></button>
         </div>
       )}
-      {me&&!chatOpen&&(
+      {me&&!mobile&&!chatOpen&&(
         <button className="chat-fab" aria-label={unread?`Abrir chat, ${unread} mensajes nuevos`:'Abrir chat'} onClick={openChat}>
           <I.Chat size={24}/>
           <span className={`dot ${other?'':'off'}`}/>
