@@ -1093,7 +1093,11 @@ const GAMES={
 const GAME_KEYS=['carrera','tateti'];
 const ALFA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const randCode=n=>Array.from({length:n},()=>ALFA[Math.floor(Math.random()*ALFA.length)]).join('');
-const gameUrl=(k,modo,code,nombre)=>`${GAMES[k].url}?auto=${modo}&sala=${code}&nombre=${encodeURIComponent(nombre)}`;
+// Colores de flores y mariposas del Ta-Te-Ti: se guardan por persona (Thiago / Valentina) en este navegador.
+const colKey=me=>'planner.tateti.colores.'+me;
+const getColores=me=>{try{return JSON.parse(localStorage.getItem(colKey(me))||'null');}catch(e){return null;}};
+const coloresQS=(k,me)=>{const c=k==='tateti'&&getColores(me);return c&&c.flor&&c.mariposa?`&flor=${encodeURIComponent(c.flor)}&mariposa=${encodeURIComponent(c.mariposa)}`:'';};
+const gameUrl=(k,modo,code,nombre,me)=>`${GAMES[k].url}?auto=${modo}&sala=${code}&nombre=${encodeURIComponent(nombre)}${coloresQS(k,me)}`;
 
 function GameView({k,active,me,other,pending,onInvite}){
   const g=GAMES[k];
@@ -1239,20 +1243,20 @@ function App(){
   useEffect(()=>{if(!burst)return;const id=setTimeout(()=>setBurst(0),5000);return()=>clearTimeout(id);},[burst]);
   const go=v=>{
     setView(v);
-    if(v.startsWith('game-')){const k=v.slice(5);setFrames(f=>f[k]?f:{...f,[k]:{src:GAMES[k].url,key:0}});}
+    if(v.startsWith('game-')){const k=v.slice(5);setFrames(f=>f[k]?f:{...f,[k]:{src:GAMES[k].url+(coloresQS(k,me)?'?'+coloresQS(k,me).slice(1):''),key:0}});}
   };
   const invite=k=>{
     // (closeToast viene de usePresence, que se declara antes)
     if(!me||!other||pending)return;
     const code=randCode(GAMES[k].len);
-    setFrames(f=>({...f,[k]:{src:gameUrl(k,'host',code,WHO[me].name),key:Date.now()}}));
+    setFrames(f=>({...f,[k]:{src:gameUrl(k,'host',code,WHO[me].name,me),key:Date.now()}}));
     setPending({game:k,code,stage:'creando'});
     setView('game-'+k);
     closeToast();
   };
   const accept=()=>{
     const p=incoming;if(!p)return;
-    setFrames(f=>({...f,[p.game]:{src:gameUrl(p.game,'join',p.code,WHO[me].name),key:Date.now()}}));
+    setFrames(f=>({...f,[p.game]:{src:gameUrl(p.game,'join',p.code,WHO[me].name,me),key:Date.now()}}));
     setView('game-'+p.game);
     send({tipo:'aceptada',game:p.game,code:p.code});
     setIncoming(null);
@@ -1265,6 +1269,10 @@ function App(){
   useEffect(()=>{
     const h=e=>{
       const d=e.data;
+      if(d&&d.planner===true&&d.tipo==='colores'&&d.juego==='tateti'){
+        try{localStorage.setItem(colKey(me),JSON.stringify({flor:d.flor,mariposa:d.mariposa}));}catch(err){}
+        return;
+      }
       if(!d||d.planner!==true||d.tipo!=='esperando')return;
       setPending(p=>{
         if(!p||p.stage!=='creando'||p.code!==d.codigo||p.game!==d.juego)return p;
@@ -1274,7 +1282,7 @@ function App(){
     };
     window.addEventListener('message',h);
     return()=>window.removeEventListener('message',h);
-  },[send]);
+  },[send,me]);
   useEffect(()=>{
     if(!pending)return;
     const id=setTimeout(()=>{
