@@ -307,6 +307,8 @@ a.btn{text-decoration:none}
   .dn{font-size:16px}
   .tasks{padding:6px}
   .game-frame{height:calc(100dvh - 160px);min-height:420px}
+  /* Solo el truco en el celu: ocupa todo el alto, desde debajo de los botones hasta la barra de abajo */
+  .game-frame.truco-frame{position:fixed;left:12px;right:12px;top:134px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:auto;height:auto;min-height:0;z-index:5}
   .chat{left:8px;right:8px;width:auto;bottom:calc(70px + env(safe-area-inset-bottom,0px));height:min(72vh,calc(100dvh - 150px))}
   .toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
   .note{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
@@ -1118,7 +1120,7 @@ const randCode=n=>Array.from({length:n},()=>ALFA[Math.floor(Math.random()*ALFA.l
 const colKey=me=>'planner.tateti.colores.'+me;
 const getColores=me=>{try{return JSON.parse(localStorage.getItem(colKey(me))||'null');}catch(e){return null;}};
 const coloresQS=(k,me)=>{const c=k==='tateti'&&getColores(me);return c&&c.flor&&c.mariposa?`&flor=${encodeURIComponent(c.flor)}&mariposa=${encodeURIComponent(c.mariposa)}`:'';};
-const TRUCO_V='20261202b'; // subir este número cuando se actualiza el truco, para que el planificador cargue la versión nueva
+const TRUCO_V='20261202c'; // subir este número cuando se actualiza el truco, para que el planificador cargue la versión nueva
 const gameUrl=(k,modo,code,nombre,me)=>`${GAMES[k].url}?auto=${modo}&sala=${code}&nombre=${encodeURIComponent(nombre)}${coloresQS(k,me)}${k==='truco'?'&v='+TRUCO_V:''}`;
 
 /* ---------- Historial del Truco (lo guarda el truco en la tabla "partidas"; acá solo se lee) ---------- */
@@ -1324,20 +1326,6 @@ function App(){
   };
   const openChat=()=>{setChatOpen(true);setUnread(0);};
   useEffect(()=>{if(chatOpen)setUnread(0);},[chatOpen,msgs.length]);
-  // En el celu el juego ocupa todo el alto disponible, hasta justo arriba de la barra de abajo
-  useEffect(()=>{
-    const fit=()=>{
-      const nav=document.querySelector('.mbar');
-      document.querySelectorAll('.game-frame').forEach(f=>{
-        if(!nav||f.offsetParent===null){f.style.height='';f.style.minHeight='';return;}
-        const h=nav.getBoundingClientRect().top-f.getBoundingClientRect().top-8;
-        f.style.minHeight='0';f.style.height=Math.max(300,Math.round(h))+'px';
-      });
-    };
-    fit();const t1=setTimeout(fit,150),t2=setTimeout(fit,700);
-    window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
-    return()=>{clearTimeout(t1);clearTimeout(t2);window.removeEventListener('resize',fit);window.removeEventListener('orientationchange',fit);};
-  },[view,mobile,me,other,pending]);
   useEffect(()=>{if(!other)setTyping(false);},[other]);
   useEffect(()=>{if(!burst)return;const id=setTimeout(()=>setBurst(0),5000);return()=>clearTimeout(id);},[burst]);
   const go=v=>{
@@ -1465,7 +1453,7 @@ function App(){
         {GAME_KEYS.map(k=>frames[k]&&(
           <React.Fragment key={k}>
             <GameView k={k} active={view==='game-'+k} me={me} other={other} pending={pending} onInvite={invite}/>
-            <iframe key={frames[k].key} className="game-frame" title={GAMES[k].name} src={frames[k].src} allow="autoplay; fullscreen" style={{display:view==='game-'+k?'block':'none'}}/>
+            <iframe key={frames[k].key} className={k==='truco'?'game-frame truco-frame':'game-frame'} title={GAMES[k].name} src={frames[k].src} allow="autoplay; fullscreen" style={{display:view==='game-'+k?'block':'none'}}/>
           </React.Fragment>
         ))}
       </main>
